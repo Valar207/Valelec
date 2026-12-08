@@ -992,6 +992,101 @@ html.fx .tilt:hover{--ty:-4px}
   .cur.live{animation:none !important;opacity:.8}
 }
 </style><!-- /ds-tension -->
+<style id="ds-sobre">
+/* =====================================================================
+   DESIGN SYSTEM « SOBRE » (08/12/2026, demande de Valentin : « plus sobre, moins de couleur partout »)
+   Se pose par-dessus « Tension » : mêmes noms de jetons, valeurs neutres.
+   Règle : noir, blanc et gris partout ; le jaune électrique (--volt) seulement en petites touches
+   (logo, puces, soulignés, barre de progression du QCM) ; les couleurs normalisées des conducteurs
+   restent dans les schémas. Aucun dégradé, aucun halo, aucune animation décorative.
+   Jetons : couleurs (--paper… --ink… --accent…), boutons (--btn-bg/--btn-fg), rayons (--r-s/m/l),
+   ombre unique (--ombre), polices (--f-display/--f-body/--f-mono).
+   ===================================================================== */
+:root{
+  --volt:#FFD84A; --volt-fonce:#7A5B00;
+  --paper:#F7F7F5; --paper-2:#FFFFFF; --paper-3:#EFEFEC; --line:#E0E0DC; --hover:#F0F0ED;
+  --ink:#16181C; --ink-2:#3A3D44; --muted:#5E626A; --accent:var(--volt-fonce); --accent-2:#5C4400;
+  --inv-bg:#16181C; --inv-fg:#F7F7F5; --inv-muted:#C4C6CA; --inv-accent:var(--volt); --sel:#FFF3C2;
+  --info-bg:#EFEFEC; --info-fg:#2A2D33;
+  --btn-bg:#16181C; --btn-fg:#FFFFFF;
+  --ombre:0 1px 2px rgba(0,0,0,.06);
+  --r-s:8px; --r-m:12px; --r-l:16px;
+  /* les anciens jetons colorés deviennent neutres */
+  --ion:var(--ink); --plasma:var(--volt); --phase:var(--volt); --neutre:var(--ink); --terre:var(--volt);
+  --g-arc:var(--volt); --g-live:var(--btn-bg); --g-cta:var(--btn-bg); --g-text:var(--ink); --g-ring:var(--line);
+  --glow:none; --card:var(--paper-2); --fx-a:0;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#121314; --paper-2:#1A1B1D; --paper-3:#232427; --line:#303236; --hover:#26272A;
+  --ink:#ECECEA; --ink-2:#C8C8C4; --muted:#9C9D99; --accent:var(--volt); --accent-2:#FFE58A;
+  --inv-bg:#ECECEA; --inv-fg:#121314; --inv-muted:#4A4C50; --inv-accent:var(--volt-fonce); --sel:#3A3420;
+  --info-bg:#232427; --info-fg:#D9D9D5; --btn-bg:#ECECEA; --btn-fg:#16181C; --ombre:none;
+  --g-text:var(--ink); --g-live:var(--btn-bg)}}
+:root[data-theme="dark"]{
+  --paper:#121314; --paper-2:#1A1B1D; --paper-3:#232427; --line:#303236; --hover:#26272A;
+  --ink:#ECECEA; --ink-2:#C8C8C4; --muted:#9C9D99; --accent:var(--volt); --accent-2:#FFE58A;
+  --inv-bg:#ECECEA; --inv-fg:#121314; --inv-muted:#4A4C50; --inv-accent:var(--volt-fonce); --sel:#3A3420;
+  --info-bg:#232427; --info-fg:#D9D9D5; --btn-bg:#ECECEA; --btn-fg:#16181C; --ombre:none;
+  --g-text:var(--ink); --g-live:var(--btn-bg)}
+
+/* Fond uni, plus d'effets */
+::selection{background:var(--sel);color:var(--ink)}
+#fx,#hero-waves,.ticker,.spark,a.card::before,.goals a::before,.btn.pri::after,.v3d-steps .stp-go::after{display:none !important}
+.top::after{display:none}
+.top::before{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--line)}
+footer::before{display:none}
+footer{border-top:1px solid var(--line)}
+
+/* Titres : couleur pleine, graisse plus calme */
+.display{font-weight:700;letter-spacing:-.025em}
+.hero h1{font-weight:700}
+.hero h1,.sec-head h2,.qz-top h1,#ex-title,#sim-title,.brand b span,.qz-big{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink);-webkit-text-fill-color:currentColor}
+.brand b span{color:var(--ink)}
+.brand svg{box-shadow:none}
+.eyebrow{color:var(--muted)}
+.eyebrow::before,.card .eyebrow::before{background:var(--volt);box-shadow:none}
+
+/* Surfaces : fond uni, filet gris, pas d'ombre colorée */
+.card,.goals a,.extab,.side,.box,.qz-card,.tbl-box,.calc-in,.nextbar a,.stp,.room,.safety{background:var(--paper-2);border-color:var(--line);box-shadow:var(--ombre)}
+.safety{border-width:1px;border-left:4px solid var(--volt)}
+.chip{background:var(--paper-3);color:var(--ink-2)}
+.band.alt{background:var(--paper-3)}
+.band.dark{background:var(--inv-bg)}
+.board,.stage .board,.v3d{box-shadow:none}
+.metric{background:var(--board-2,#0B1219);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.extab .num,.side .ic{background:var(--paper-3);color:var(--ink)}
+
+/* Éléments actifs et boutons principaux : aplat --btn-bg */
+.nav a[aria-current="page"],.btn.pri,.extab[aria-pressed="true"],.side[aria-current="true"],.nextbar a.nx,.v3d-steps .stp-go,.v3d-steps .stp-nx,.lab-tabs .ctl[aria-pressed="true"],.lab-view .ctl[aria-pressed="true"],.v3d-circ .ctl[aria-pressed="true"],.ctl[aria-pressed="true"],.box.inv,.swp,.stage:not(.has-fs) .swp,.steps li::before,.box ol li i,.qz-o.pick b{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg);box-shadow:none}
+.nav a[aria-current="page"] small,.extab[aria-pressed="true"] :is(.k,.ds),.side[aria-current="true"] .n{color:var(--btn-fg);opacity:.75}
+.extab[aria-pressed="true"] .go,.side[aria-current="true"] .go{color:var(--btn-fg)}
+.extab[aria-pressed="true"] .num,.side[aria-current="true"] .ic{background:transparent;color:var(--btn-fg)}
+.box.inv h2,:is(#page-schemas,#page-examen) .box.inv h2,.box.inv :is(p,li,ol,ul){color:var(--btn-fg)}
+.nav a,.snd,.burger{background:var(--paper-2);border-color:var(--line)}
+.btn{background:var(--paper-2);border-color:var(--line)}
+.ctl{background:var(--paper-2);border-color:var(--line)}
+.btn.pri{border-color:var(--btn-bg)}
+
+/* QCM */
+.qz-bar i{background:var(--volt);box-shadow:none}
+.qz-o{background:var(--paper-2)}
+.qz-o.pick{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.qz-o.good,.qz-o.bad{animation:none}
+
+/* Mouvement : seulement de courtes transitions de couleur, rien ne bouge ni ne tourne */
+a.card,.goals a,.extab,.side,.nextbar a,.nav a,.btn,.ctl,.qz-o,.toc a,.snd,.burger,.v3d-fs{transition:background-color .15s,border-color .15s,color .15s;animation:none !important}
+a.card:hover,.goals a:hover,.extab:hover,.side:hover,.nextbar a:hover,.nav a:hover,.btn:hover,.ctl:hover,.qz-o:hover,.toc a:hover,.snd:hover,.burger:hover,.v3d-fs:hover,.brand:hover svg{transform:none;box-shadow:var(--ombre)}
+.btn:active,.ctl:active,.qz-o:active{transform:none}
+.swp i,body.menu-open .nav a{animation:none !important}
+@media (hover:hover){
+  a.card:hover,.goals a:hover,.extab:hover:not([aria-pressed="true"]),.side:hover:not([aria-current="true"]),.nextbar a:hover:not(.nx){background:var(--paper-2);border-color:var(--ink)}
+  .nav a:hover:not([aria-current="page"]),.btn:hover:not(.pri),.ctl:hover:not([aria-pressed="true"]),.qz-o:hover:not(:disabled),.snd:hover,.burger:hover,.v3d-fs:hover{border-color:var(--ink)}
+  .btn.pri:hover{background:var(--btn-bg);color:var(--btn-fg);opacity:.88}
+  .toc a:hover{background:var(--paper-3)}
+}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (max-width:1240px){.nav{background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style><!-- /ds-sobre -->
 <style id="sym-aide">
 .gloss-box{border:1.5px solid var(--line);border-radius:18px;background:var(--paper-2);padding:6px 18px;margin:0 0 26px}
 .gloss-box>summary,.symmore>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;font-weight:600}
@@ -6283,10 +6378,12 @@ route();
   const D = document, R = D.documentElement, calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
   const ARC = ['#FFD84A', '#FF6A3D', '#FF3D81', '#8B5CFF', '#27C4FF', '#3DDC84'];
+  // Design system « Sobre » (08/12/2026) : pas d'effets décoratifs (fond animé, bandeau, vagues, apparitions, inclinaison, étincelles)
+  const SOBRE = true;
 
   // Fond vivant : trois halos qui dérivent + une lueur qui suit le pointeur
-  const fx = D.createElement('div'); fx.id = 'fx'; fx.setAttribute('aria-hidden', 'true'); fx.innerHTML = '<i></i><i></i><i></i><b></b>';
-  D.body.insertBefore(fx, D.body.firstChild);
+  const fx = D.createElement('div'); if (!SOBRE) { fx.id = 'fx'; fx.setAttribute('aria-hidden', 'true'); fx.innerHTML = '<i></i><i></i><i></i><b></b>';
+  D.body.insertBefore(fx, D.body.firstChild); }
   let mx = 0, my = 0, mq = false;
   if (false) addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (!mq) { mq = true; requestAnimationFrame(() => { mq = false; fx.style.setProperty('--mx', mx + 'px'); fx.style.setProperty('--my', my + 'px'); }); } }, { passive: true });
 
@@ -6298,11 +6395,11 @@ route();
 
   // Logo : le courant circule dans la sinusoïde
   const wave = D.querySelector('.brand svg path');
-  if (wave) { const f = wave.cloneNode(); f.setAttribute('class', 'flow'); f.removeAttribute('stroke'); f.style.cssText = ''; wave.parentNode.appendChild(f); }
+  if (wave && !SOBRE) { const f = wave.cloneNode(); f.setAttribute('class', 'flow'); f.removeAttribute('stroke'); f.style.cssText = ''; wave.parentNode.appendChild(f); }
 
   // Bandeau défilant
   const hero = D.querySelector('#page-accueil .hero');
-  if (hero) {
+  if (hero && !SOBRE) {
     const words = ['Phase', 'Neutre', 'Terre', '230 V', '50 Hz', 'Va-et-vient', 'Télérupteur', 'TP-00467', 'Wago', 'Différentiel 30 mA', 'Goulotte', 'ICTA', 'QCM', '3D'];
     const row = words.concat(words).map((w) => '<span>' + w + '</span>').join('');
     const t = D.createElement('div'); t.className = 'ticker'; t.setAttribute('aria-hidden', 'true'); t.innerHTML = '<div>' + row + '</div>';
@@ -6310,7 +6407,7 @@ route();
   }
 
   // Accueil : trois sinusoïdes déphasées de 120°, comme un réseau triphasé
-  if (hero && !calm) {
+  if (hero && !calm && !SOBRE) {
     const cv = D.createElement('canvas'); cv.id = 'hero-waves'; cv.setAttribute('aria-hidden', 'true');
     const page = D.querySelector('#page-accueil'); page.insertBefore(cv, page.firstChild);
     const g = cv.getContext('2d'); let W = 0, H = 0, vis = false, amp = 1, tgt = 1, raf = 0, last = 0;
@@ -6337,7 +6434,7 @@ route();
   }
 
   // Apparition au défilement (les éléments statiques seulement ; ceux que le site redessine ne sont pas masqués)
-  if (!calm && 'IntersectionObserver' in window) {
+  if (!calm && !SOBRE && 'IntersectionObserver' in window) {
     R.classList.add('fx');
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return; const el = e.target; io.unobserve(el); el.classList.add('in');
@@ -6382,7 +6479,7 @@ route();
   });
 
   // Inclinaison 3D des cartes sous le pointeur
-  if (fine && !calm) D.querySelectorAll('a.card,.goals a').forEach((el) => {
+  if (fine && !calm && !SOBRE) D.querySelectorAll('a.card,.goals a').forEach((el) => {
     el.classList.add('tilt');
     el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); el.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 10 + 'deg'); el.style.setProperty('--rx', (0.5 - (e.clientY - r.top) / r.height) * 10 + 'deg'); });
     el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
@@ -6390,7 +6487,7 @@ route();
 
   // Étincelles : chaque clic sur une commande fait jaillir le courant
   const burst = (x, y, n, power) => {
-    if (calm || !D.body.animate) return;
+    if (calm || SOBRE || !D.body.animate) return;
     for (let i = 0; i < n; i++) {
       const s = D.createElement('i'); s.className = 'spark'; s.style.background = ARC[i % ARC.length];
       const a = Math.random() * Math.PI * 2, d = (30 + Math.random() * 60) * power, sz = 4 + Math.random() * 6; s.style.width = s.style.height = sz + 'px';

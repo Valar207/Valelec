@@ -13,6 +13,7 @@ Site pédagogique pour apprendre l’électricité domestique : leçons, schéma
 ```
 valelec/
 ├── README.md
+├── tests/test_site.py    ← tests automatiques (Playwright)
 ├── site/
 │   ├── index.html          ← le site complet (HTML + CSS + JS dans un seul fichier)
 │   ├── presentation.html   ← page de présentation pour les centres de formation (non référencée, captures dans presentation/ : examen, pas-a-pas, qcm, lexique, grandeurs, consignation, panne ; à reprendre après un gros changement)
@@ -57,6 +58,7 @@ Le fichier est découpé par des commentaires repères (chercher ces lignes) :
 | `<!-- ============ EXAMEN THÉORIQUE ============ -->` et `/* ---------------- Examen théorique (QCM TP-00467) ---------------- */` | Page `#qcm` : les 60 questions du questionnaire professionnel (`QCM` : énoncé, 5 propositions, bonne réponse, explication du corrigé, photo dans `site/qcm/` ; les champs `w` et `r` gardent la trace des réponses à confirmer et des propositions reconstituées, sans affichage). Choix de la compétence et ordre mélangé ; un clic choisit une proposition, « Valider ma réponse » la confirme (clavier : A à E puis Entrée), explication affichée après chaque réponse, note finale avec visage (moins de 50 % : pleure, 50 à 74 % : mitigé, 75 % et plus : content), score par compétence, révision des erreurs, reprise (`pn-qcm`). Les propositions des questions 10 à 21 sont reconstituées (pages absentes du scan) |
 | `/* ---------------- Câblage PV et IRVE (2D + 3D) ---------------- */` | Sections `#pv-cablage` et `#irve-cablage` (un bouton `.lab-view` bascule vers les anciens schémas de principe animés `#pv-svg` et `#ir-svg`, rangés dans la même section ; les sections démarches et qualification, ainsi que les tableaux de détail (fiche technique, coefficients d’orientation, puissances AC, états du signal pilote), sont repliés dans un `details.more` ; restent ouverts le comparatif des onduleurs et le tableau des 4 modes) : `makeLab()` monte un schéma 2D (`Board`), une vue 3D (`V3D.auto`) et les commandes, comme sur la page Schémas. `buildPV()` : champ PV, sectionneur et parafoudre DC, onduleur, disjoncteur et parafoudre AC, compteur, AGCP, consommation ; l’onduleur ne produit que si le réseau est présent (anti-îlotage). `buildIRVE(1 à 4)` : les 4 modes de recharge. Nouveaux composants dans `DEF` (aussi dans la palette du bac à sable) : `pv`, `ond`, `cpt`, `spd`, `evse`, `ev` |
 | `<style id="ds-tension">` et `<script id="ds-fx">` | Design system « Tension », posé par-dessus les styles de base. Jetons : couleurs des conducteurs (`--volt`, `--phase`, `--plasma`, `--ion`, `--neutre`, `--terre`), dégradés `--g-arc` (arc complet), `--g-live` (éléments actifs, texte blanc) et `--g-ring` (bord tournant des cartes), rayons `--r-s/m/l`, courbes `--ease` et `--spring` ; thèmes clair et sombre. Police de titres : Sora. Sur téléphone (zone de moins de 760 px), le schéma 2D et la vue 3D sont côte à côte dans un carrousel à glissement (`scroll-snap`), le suivant dépasse sur le bord, avec les boutons « 3D → » et « ← 2D » (`.swp`). Fils sous tension sans courant (`.cur.live`) : étincelles qui crépitent sur place (`pncrack`, `pnflick`) ; fils parcourus par le courant (`.cur.on`) : tirets jaunes qui avancent. Bouton « Plein écran » ajouté à chaque vue 3D (`.v3d-fs`, classe `.fs` sur `.v3d-wrap` ; le pas à pas, les circuits et les gestes restent actifs ; Échap pour sortir). Mouvement : fond à halos qui dérivent et lueur qui suit le pointeur (`#fx`), fil de progression sous l’en-tête (`--sp`), sinusoïdes triphasées sur l’accueil (`#hero-waves`), bandeau défilant (`.ticker`), apparition au défilement (`.rv`, avec filet de sécurité), inclinaison des cartes (`.tilt`), étincelles au clic (`.spark`) et pluie d’étincelles sur une bonne note au QCM. Tout est coupé si l’appareil demande moins d’animations (`prefers-reduced-motion`). Performances : le fond est un calque fixe et les dégradés ne bougent plus (aucun texte ni bouton repeint en continu) ; restent animés le bandeau, les ondes de l’accueil (30 images par seconde), les fils des schémas et les effets au survol ou au clic. En 3D : three.js est préchargé au repos, la passe de comptage du `Builder` (`dry`) ne crée ni géométrie ni texture, les ombres ne sont recalculées que si la scène change (`shadowMap.autoUpdate = false`) |
+| `<style id="ds-sobre">` | **Design system « Sobre »** (depuis le 08/12/2026), posé juste après « Tension » qu’il neutralise : voir la section « Design system » plus bas. |
 | Accessibilité | Vérifiée avec axe-core 4.10 (règles WCAG 2.1 A et AA) sur les 9 pages, en clair et en sombre : aucune erreur. Lien « Aller au contenu » (`.skip`), `<main id="main">`, titres masqués (`.sr-only`) là où une section commençait par des h3, en-têtes de tableau nommés, barres d’état annoncées (`role="status"`, `aria-live`), vue 3D nommée (`role="img"`). Les fonds en dégradé sous du texte blanc utilisent `--g-cta` (contraste d’au moins 4,5:1 sur toute la longueur) ; les titres en dégradé utilisent `--g-text` (`--g-cta` en clair, `--g-live` en sombre). Sur téléphone, la liste des circuits a un titre visible (`#sim-pick`) |
 | `/* Bac à sable */` | Palette, barre d’outils, panneau de propriétés, diagnostic, raccourcis clavier. Une poubelle rouge apparaît sur l’élément sélectionné, composant ou fil (`Board.delSel()`, annulable) |
 | `/* Tableaux France / États-Unis */` | Les deux tableaux comparés : données, logique de déclenchement, dessin, messages |
@@ -64,6 +66,36 @@ Le fichier est découpé par des commentaires repères (chercher ces lignes) :
 | `<!-- ============ BORNES IRVE ============ -->` et `/* ---------------- Bornes IRVE ---------------- */` | Module 6 (`#irve`) : recharge AC/DC, modes 1 à 4 et connecteurs, calcul du temps de charge (borne × chargeur embarqué), simulateur du signal pilote CP (états A/B/C, rapport cyclique = I ÷ 0,6), dimensionnement du circuit (disjoncteur repère, section avec chute de tension ≤ 3 %, type de différentiel, marge d’abonnement), schéma animé d’une wallbox 7,4 kW avec défaut d’isolement, pose pas à pas, qualification IRVE P1/P2/P3 |
 | `/* Navigation */` | En-tête : liens en ligne sur grand écran, menu burger groupé (Apprendre, S’entraîner, Aller plus loin) à 1240 px et moins (`openMenu()` / `closeMenu()`). `NAV_ORDER` définit la barre Précédent / Suivant en bas de page (`#nextbar`) ; l’accueil propose quatre chemins et un bouton Reprendre (`pn-last`). Sur téléphone, la liste des circuits devient une bande horizontale et la palette du bac à sable une feuille ouverte par « Ajouter un composant ». Routage par ancre : `#accueil`, `#bases`, `#schemas`, `#examen`, `#bac-a-sable`, `#tableaux`, `#pv`, `#irve` (les sous-sections `#pv-…` et `#irve-…` ouvrent la bonne page et défilent jusqu’à la section) |
 | `/* Bouton mode sombre */` | Bascule clair / sombre dans l’en-tête ; par défaut, le thème suit le réglage de l’appareil |
+
+## Design system « Sobre » (depuis le 08/12/2026)
+
+Demande de Valentin : un site plus sobre, avec moins de couleur partout. Le bloc `<style id="ds-sobre">` se pose après « Tension » et en réutilise les noms de jetons, avec des valeurs neutres. Pour revenir à « Tension », il suffit de supprimer ce bloc et de mettre `const SOBRE = false;` dans le script `ds-fx`.
+
+- **Règle** : du noir, du blanc et du gris partout. Le jaune électrique `--volt` ne sert qu’en petites touches (logo, puces devant les surtitres, bord de l’encadré sécurité, barre de progression du QCM). Les couleurs normalisées des conducteurs restent dans les schémas. Aucun dégradé, aucun halo, aucune animation décorative.
+- **Couleurs** :
+
+| Jeton | Clair | Sombre | Usage |
+| --- | --- | --- | --- |
+| `--paper` / `--paper-2` / `--paper-3` | #F7F7F5 / #FFFFFF / #EFEFEC | #121314 / #1A1B1D / #232427 | fond, cartes, puces et bandes |
+| `--line` | #E0E0DC | #303236 | filets et bordures |
+| `--ink` / `--ink-2` / `--muted` | #16181C / #3A3D44 / #5E626A | #ECECEA / #C8C8C4 / #9C9D99 | texte |
+| `--accent` | #7A5B00 (jaune foncé, lisible sur blanc) | #FFD84A | liens, astérisques du lexique |
+| `--volt` | #FFD84A | #FFD84A | petites touches seulement |
+| `--btn-bg` / `--btn-fg` | #16181C / #FFFFFF | #ECECEA / #16181C | bouton principal et élément actif (aplat) |
+
+- **Formes** : rayons `--r-s` 8 px, `--r-m` 12 px, `--r-l` 16 px ; une seule ombre très légère `--ombre` (aucune en sombre).
+- **Polices** : inchangées (`--f-display` Sora en graisse 700, `--f-body` IBM Plex Sans, `--f-mono` IBM Plex Mono).
+- **Mouvement** : seulement de courtes transitions de couleur. Le script `ds-fx` (`SOBRE = true`) ne crée plus le fond animé, le fil de progression, le bandeau défilant, les vagues de l’accueil, les apparitions au défilement, l’inclinaison des cartes ni les étincelles. Le plein écran et les boutons « 3D → » / « ← 2D » sont gardés.
+- **Survols** : uniquement dans `@media (hover:hover)` (pas de double toucher sur iPhone).
+
+## Tests automatiques
+
+`tests/test_site.py` (Playwright, 80 vérifications) : jetons du design system et absence de dégradé ; sur iPhone 13 émulé et sur ordinateur, en thème clair et sombre, les 10 pages s’affichent sans déborder et sans erreur console ; un toucher sur « Commencer le parcours » ouvre Les bases ; le menu ☰ puis « Schémas » fonctionne en touchers simples.
+
+```
+LD_LIBRARY_PATH=/volume1/Claude/_outils/lib/x/usr/lib/x86_64-linux-gnu /volume1/Claude/_outils/venv/bin/python tests/test_site.py
+URL=https://formationeeb.pages.dev/ …  (même commande, sur le site en ligne)
+```
 
 ## Symboles expliqués (page Les bases)
 
