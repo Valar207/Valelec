@@ -1054,13 +1054,15 @@ footer{border-top:1px solid var(--line)}
 .band.dark{background:var(--inv-bg)}
 .board,.stage .board,.v3d{box-shadow:none}
 .metric{background:var(--board-2,#0B1219);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.extab .num,.side .ic{background:var(--paper-3);color:var(--ink)}
+.extab .num{background:var(--paper-3);color:var(--ink)}
+/* icônes des circuits : dessinées en clair pour le tableau sombre, elles gardent toujours ce fond */
+.side .ic,.side[aria-current="true"] .ic{background:var(--board);box-shadow:none}
 
 /* Éléments actifs et boutons principaux : aplat --btn-bg */
 .nav a[aria-current="page"],.btn.pri,.extab[aria-pressed="true"],.side[aria-current="true"],.nextbar a.nx,.v3d-steps .stp-go,.v3d-steps .stp-nx,.lab-tabs .ctl[aria-pressed="true"],.lab-view .ctl[aria-pressed="true"],.v3d-circ .ctl[aria-pressed="true"],.ctl[aria-pressed="true"],.box.inv,.swp,.stage:not(.has-fs) .swp,.steps li::before,.box ol li i,.qz-o.pick b{background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg);box-shadow:none}
 .nav a[aria-current="page"] small,.extab[aria-pressed="true"] :is(.k,.ds),.side[aria-current="true"] .n{color:var(--btn-fg);opacity:.75}
 .extab[aria-pressed="true"] .go,.side[aria-current="true"] .go{color:var(--btn-fg)}
-.extab[aria-pressed="true"] .num,.side[aria-current="true"] .ic{background:transparent;color:var(--btn-fg)}
+.extab[aria-pressed="true"] .num{background:transparent;color:var(--btn-fg);box-shadow:none}
 .box.inv h2,:is(#page-schemas,#page-examen) .box.inv h2,.box.inv :is(p,li,ol,ul){color:var(--btn-fg)}
 .nav a,.snd,.burger{background:var(--paper-2);border-color:var(--line)}
 .btn{background:var(--paper-2);border-color:var(--line)}

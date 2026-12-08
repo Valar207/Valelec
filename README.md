@@ -90,7 +90,7 @@ Demande de Valentin : un site plus sobre, avec moins de couleur partout. Le bloc
 
 ## Tests automatiques
 
-`tests/test_site.py` (Playwright, 80 vérifications) : jetons du design system et absence de dégradé ; sur iPhone 13 émulé et sur ordinateur, en thème clair et sombre, les 10 pages s’affichent sans déborder et sans erreur console ; un toucher sur « Commencer le parcours » ouvre Les bases ; le menu ☰ puis « Schémas » fonctionne en touchers simples.
+`tests/test_site.py` (Playwright, 84 vérifications) : jetons du design system et absence de dégradé ; sur iPhone 13 émulé et sur ordinateur, en thème clair et sombre, les 10 pages s’affichent sans déborder et sans erreur console ; un toucher sur « Commencer le parcours » ouvre Les bases ; le menu ☰ puis « Schémas » fonctionne en touchers simples ; les icônes des circuits gardent leur fond sombre, même sélectionnées.
 
 ```
 LD_LIBRARY_PATH=/volume1/Claude/_outils/lib/x/usr/lib/x86_64-linux-gnu /volume1/Claude/_outils/venv/bin/python tests/test_site.py

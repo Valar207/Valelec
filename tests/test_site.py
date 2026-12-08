@@ -44,6 +44,10 @@ with sync_playwright() as p:
                 vis = pg.locator(f'#page-{page}').is_visible()
                 deb = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
                 test(f'#{page} s\'affiche sans déborder', vis and deb <= 0, f'visible={vis} débordement={deb}px')
+            # bug du 08/12/2026 : l'icône du circuit sélectionné (dessinée en clair) disparaissait sur un fond clair
+            pg.goto(URL + '#schemas'); pg.wait_for_timeout(700)
+            fonds = pg.evaluate("[...document.querySelectorAll('.side .ic')].slice(0, 3).map((e) => getComputedStyle(e).backgroundColor)")
+            test('icônes des circuits toujours sur fond sombre (sélectionnée comprise)', fonds and all(f == 'rgb(17, 26, 36)' for f in fonds), fonds)
             pg.goto(URL + '#accueil'); pg.wait_for_timeout(700)
             test('pas de fond animé, de bandeau ni de vagues', pg.locator('#fx, .ticker, #hero-waves').count() == 0)
             h1 = pg.evaluate("getComputedStyle(document.querySelector('.hero h1')).backgroundImage")
