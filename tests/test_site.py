@@ -30,6 +30,9 @@ for j in ['--paper', '--ink', '--muted', '--accent', '--volt', '--btn-bg', '--bt
 test('anciens dégradés neutralisés (--g-cta, --g-arc, --g-text)', all(re.search(r'%s:var\(' % re.escape(g), sobre) for g in ['--g-cta', '--g-arc', '--g-text']))
 test('survols de ds-sobre dans @media (hover:hover)', ':hover{border-color:var(--ink)}' not in sobre.split('@media (hover:hover)')[0].replace('box-shadow:var(--ombre)', ''))
 test('effets décoratifs coupés (SOBRE = true)', 'const SOBRE = true;' in HTML)
+test('le bouton Partager donne un lien vers la vue 3D (/3d)', "lienDe(pg) + '/3d'" in HTML)
+test('calibre des disjoncteurs dans les étiquettes 3D', "m.id + ' · ' + m.cal" in HTML and "c.ref + ' · ' + cal" in HTML)
+test('calibres de l\'espace n°1 identiques au schéma 2D', all(f"{d}: '{c}'" in HTML and f"'{d}', {{ lab: '{c} ·" in HTML for d, c in [('D1','C20'),('D2','C16'),('D3','C16'),('D4','C20'),('D5','C2'),('D6','C20')]))
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/chromium')
@@ -61,6 +64,12 @@ with sync_playwright() as p:
             pg.wait_for_timeout(600)
             test('« Commencer le parcours » ouvre Les bases en un seul toucher', pg.locator('#page-bases').is_visible())
             if nom == 'iPhone':
+                for lien in ['#schemas/vav/3d', '#examen/2/3d']:
+                    pg.goto(URL + '#accueil'); pg.wait_for_timeout(300); pg.goto(URL + lien); pg.wait_for_timeout(1200)
+                    pgn = lien[1:].split('/')[0]
+                    sl = pg.evaluate(f"document.querySelector('#page-{pgn} .dual').scrollLeft")
+                    r = pg.evaluate(f"(() => {{ const r = document.querySelector('#page-{pgn} .v3d').getBoundingClientRect(); return [r.left, r.top]; }})()")
+                    test(f'lien {lien} ouvre directement la vue 3D', sl > 50 and abs(r[0]) < 60 and 0 <= r[1] < 400, f'scrollLeft={sl} position={r}')
                 pg.goto(URL + '#accueil'); pg.wait_for_timeout(500)
                 pg.locator('#burger').tap(); pg.wait_for_timeout(300)
                 test('le bouton menu ouvre le menu', pg.locator('#burger').get_attribute('aria-expanded') == 'true')

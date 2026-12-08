@@ -3667,8 +3667,12 @@ const V3D = (() => {
       this.box(w * 0.52, 0.036, 0.003, 0x2a2c30, mx, yr + 0.024, 0.0855);
       const hd = this.box(w * 0.4, 0.026, 0.018, this.mat(o.k === 'id' ? 0x2b6be0 : 0x24272b), mx, yr + 0.024, 0.09);
       if (o.k === 'id') this.cyl(0.008, 0.005, 0xe6b422, mx + w * 0.34, yr + 0.024, 0.086, 14);
+      // calibre imprimé sur la face, comme sur un vrai disjoncteur (« C16 », « 20 A ») ; il est aussi écrit dans l'étiquette (« D4 · C20 »), toujours lisible
+      if (o.cal) this.decal('cal-' + o.cal, 0.044, 0.016, mx, yr - 0.031, 0.0768, (q, a, b) => { q.fillStyle = o.k === 'id' ? '#f4f4ec' : '#f9f9f4'; q.fillRect(0, 0, a, b); q.fillStyle = '#16181b'; q.font = `700 ${Math.round(b * 0.8)}px "IBM Plex Sans",Arial,sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(o.cal, a / 2, b * 0.54); });
       return hd;
     }
+    /* calibre d'un disjoncteur lu dans son étiquette du schéma 2D : « C20 · 2,5 mm² » → « C20 », « 20 A · 30 mA » → « 20 A » */
+    static calibre(lab) { const t = String(Array.isArray(lab) ? lab[0] : lab || ''); let m = /\bC(\d+)\b/.exec(t); if (m) return 'C' + m[1]; m = /\b(\d+)\s?A\b/.exec(t); return m ? m[1] + ' A' : ''; }
     /* conducteur rattaché à un circuit : key (scènes de l'énoncé) ou wid (scènes générées) */
     wire(P, c, key, wid, rad, meta) { if (meta) this.wmeta = meta; const m = this.tube(P, 0.0034, this.wmat(c), rad === undefined ? 0.03 : rad); if (m) this.wires.push({ mesh: m, mat: m.material, key, wid, rad: rad === undefined ? 0.03 : rad, meta: this.wmeta || null, pts: P, sk: this.curK, cls: c === 'vj' ? 2 : c === 'bleu' ? 1 : c === 'rouge' || c === 'marron' ? 0 : 3 }); if (meta) this.wmeta = null; return m; }
     /* voyant vert d'un appareil alimenté : caché tant que l'appareil ne fonctionne pas */
@@ -3905,9 +3909,9 @@ const V3D = (() => {
         this.box(W - 0.06, 0.035, 0.01, this.mat(0xb4b9be, { metalness: 0.3, roughness: 0.45 }), x, yr, 0.02);
         let cx = x - W / 2 + 0.08, first = cx;
         r.items.forEach((m) => {
-          const w = mw * (m.m || 1), mx = cx + w / 2 - mw / 2, hd = this.module(mx, yr, w, { k: m.k, n: (m.t || []).length });
+          const w = mw * (m.m || 1), mx = cx + w / 2 - mw / 2, hd = this.module(mx, yr, w, { k: m.k, n: (m.t || []).length, cal: m.cal });
           this.ctl[m.id] = { test: m.k === 'id' ? new T.Vector3(mx + w * 0.34, yr + 0.024, 0.089) : null, pos: new T.Vector3(mx, yr, 0.08), part: hd, base: hd ? hd.position.clone() : null, led: this.led(mx + w / 2 - 0.014, yr + 0.036, 0.0855), kind: 'mod' };
-          this.ctl[m.id].lab = this.label(m.id, mx, yr - 0.016, 0.12, 'tiny', this.ops.has(m.id));
+          this.ctl[m.id].lab = this.label(m.cal ? m.id + ' · ' + m.cal : m.id, mx, yr - 0.016, 0.12, 'tiny', this.ops.has(m.id));
           (m.t || []).forEach((tn, j) => { N.nets[tn] = new T.Vector3(mx + (j - (m.t.length - 1) / 2) * 0.026, yr - 0.056, 0.074); });
           cx += w;
         });
@@ -3940,7 +3944,9 @@ const V3D = (() => {
     P('I1', 'inter', 895, 560, { w: 0.09, h: 0.17, side: 1, label: 'I1 interphone' });
     B.jbox('4', ...p(893, 340), { w: 0.16, h: 0.16, label: 'Boîte 4' });
     B.jbox('AGCP', ...p(700, 420), { w: 0.38, h: 0.28, label: '1 · AGCP', c: 0xb9c0c7 });
-    const dpn = (id) => ({ id, t: ['L.' + id, 'N.' + id] });
+    // calibres : les mêmes que le schéma 2D de l'espace n°1 (D1 … D6, « C20 · 2,5 mm² »…)
+    const CAL = { D1: 'C20', D2: 'C16', D3: 'C16', D4: 'C20', D5: 'C2', D6: 'C20' };
+    const dpn = (id) => ({ id, t: ['L.' + id, 'N.' + id], cal: CAL[id] });
     const tx = p(700, 640)[0], tl = tx - 0.38, nT = B.tableau('TR', ...p(700, 640), 0.76, 0.7, [
       { items: [{ id: 'ID1', k: 'id', m: 2, t: ['L.ID1', 'N.ID1'] }, dpn('D1'), dpn('D2'), dpn('D3')] },
       { items: [{ id: 'ID2', k: 'id', m: 2, t: ['L.ID2', 'N.ID2'] }, dpn('D4'), dpn('D5'), dpn('D6'), { id: 'C1', k: 'cont', t: ['C1.1', 'C1.2', 'C1.A1', 'C1.A2'], m: 2 }, { id: 'PC1', k: 'prise', t: ['PC1.L', 'PC1.N', 'PE.PC1'], m: 2 }] }
@@ -4054,7 +4060,7 @@ const V3D = (() => {
     const pos = {};
     const panel = C.comps.filter((c) => ['src', 'disj', 'dpn', 'fus'].includes(c.type));
     B.grp('tab', () => { const PH = Math.max(0.9, panel.length * 0.27 + 0.2), PY = 2.02 - PH / 2; B.soft(0.6, PH, -W / 2 + 0.42, PY); B.rb(0.6, PH, 0.018, 0.014, 0xf3f2ec, -W / 2 + 0.42, PY, 0); B.label('Tableau', -W / 2 + 0.42, 2.08, 0.1, true);
-    let py = 1.82; panel.forEach((c) => { const tn = DEF[c.type].t.map((t) => t[0]), isSrc = c.type === 'src'; const row = { x: -W / 2 + 0.42, y: py, ref: c.ref, tn }; if (isSrc) B.rb(0.3, 0.13, 0.05, 0.008, 0x59626d, row.x, row.y, 0.018); else { const hd = B.module(row.x, row.y, 0.2, { n: 2 }); B.ctl[c.ref] = { pos: new B.T.Vector3(row.x, row.y, 0.06), part: hd, base: hd.position.clone(), kind: 'mod' }; } const lb = B.label(isSrc ? 'Arrivée' : c.ref, row.x, row.y - 0.1, 0.1, undefined, B.ops.has(c.ref)); if (!isSrc) B.ctl[c.ref].lab = lb; tn.forEach((t, i) => { const p = new B.T.Vector3(row.x - 0.075 + i * 0.05, row.y + 0.056, 0.074); pos[c.id + ':' + t] = p; }); py -= 0.27; }); });
+    let py = 1.82; panel.forEach((c) => { const tn = DEF[c.type].t.map((t) => t[0]), isSrc = c.type === 'src'; const row = { x: -W / 2 + 0.42, y: py, ref: c.ref, tn }; if (isSrc) B.rb(0.3, 0.13, 0.05, 0.008, 0x59626d, row.x, row.y, 0.018); else { const hd = B.module(row.x, row.y, 0.2, { n: 2, cal: B.constructor.calibre(c.lab) }); B.ctl[c.ref] = { pos: new B.T.Vector3(row.x, row.y, 0.06), part: hd, base: hd.position.clone(), kind: 'mod' }; } const cal = isSrc ? '' : B.constructor.calibre(c.lab), lb = B.label(isSrc ? 'Arrivée' : cal ? c.ref + ' · ' + cal : c.ref, row.x, row.y - 0.1, 0.1, undefined, B.ops.has(c.ref)); if (!isSrc) B.ctl[c.ref].lab = lb; tn.forEach((t, i) => { const p = new B.T.Vector3(row.x - 0.075 + i * 0.05, row.y + 0.056, 0.074); pos[c.id + ':' + t] = p; }); py -= 0.27; }); });
     sorted.filter((c) => !panel.includes(c)).forEach((c, i) => {
       const x = x0 + i * dx, y = Y[c.type] || 1.1, k = KIND[c.type] || 'micro';
       const SZ = { pvpanel: [0.5, 0.32], ond: [0.3, 0.38], cpt: [0.18, 0.26], wallbox: [0.24, 0.32], car: [0.95, 0.42] }[k] || [0.14, 0.14];
@@ -5852,7 +5858,7 @@ const PAGES = ['accueil', 'bases', 'schemas', 'examen', 'qcm', 'depannage', 'bac
 function route() {
   let h = decodeURIComponent(location.hash.slice(1)) || 'accueil';
   let target = null;
-  const [base, det] = h.split('/');
+  const [base, det, vue] = h.split('/');
   if (det && PAGES.includes(base)) {
     h = base;
     if (base === 'schemas') { const p = PRESETS.find((x) => x.id === det); if (p && p !== cur) simSet(p); }
@@ -5884,7 +5890,16 @@ function route() {
   if (h === 'bac-a-sable') { editor.render(); requestAnimationFrame(sizeEd); }
   Sound.alarmClear(); if (h === 'examen') exC.update();
   if (h === 'schemas') requestAnimationFrame(montrerChoix);
+  if (vue === '3d' && (h === 'schemas' || h === 'examen')) setTimeout(() => aller3D(h), 300);
   routePret = true;
+}
+/* lien « …/3d » : on montre la vue 3D (sur téléphone, le carrousel 2D/3D passe sur la 3D) */
+function aller3D(pg) {
+  const dual = document.querySelector('#page-' + pg + ' .dual'), w = dual && dual.querySelector('.v3d-wrap'); if (!w) return;
+  const carrousel = dual.scrollWidth > dual.clientWidth + 10;
+  if (carrousel) dual.scrollTo({ left: dual.scrollWidth, behavior: 'instant' });
+  const el = carrousel ? dual : w, haut = (document.querySelector('.top') || {}).offsetHeight || 0;
+  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - haut - 8, behavior: 'instant' });
 }
 function sizeEd() {
   const ed = $('.ed'); if (!ed || ed.closest('[hidden]')) return;
@@ -6309,7 +6324,8 @@ document.addEventListener('langue', () => (window.__vues || []).forEach((v) => {
 /* Bouton « Partager » : lien direct vers le schéma ou l'espace affiché */
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-partage]'); if (!b) return;
-  const pg = b.dataset.partage, url = location.href.split('#')[0] + '#' + lienDe(pg);
+  // le lien partagé ouvre directement la vue 3D (suffixe /3d, lu par route())
+  const pg = b.dataset.partage, url = location.href.split('#')[0] + '#' + lienDe(pg) + '/3d';
   const titre = (pg === 'schemas' ? $('#sim-title') : $('#ex-title')).textContent + ' · Valelec';
   const dire = (txt) => { const o = b.dataset.txt || (b.dataset.txt = b.textContent); b.textContent = txt; clearTimeout(b.tmr); b.tmr = setTimeout(() => { b.textContent = o; }, 2200); };
   try {

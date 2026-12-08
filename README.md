@@ -90,12 +90,16 @@ Demande de Valentin : un site plus sobre, avec moins de couleur partout. Le bloc
 
 ## Tests automatiques
 
-`tests/test_site.py` (Playwright, 84 vérifications) : jetons du design system et absence de dégradé ; sur iPhone 13 émulé et sur ordinateur, en thème clair et sombre, les 10 pages s’affichent sans déborder et sans erreur console ; un toucher sur « Commencer le parcours » ouvre Les bases ; le menu ☰ puis « Schémas » fonctionne en touchers simples ; les icônes des circuits gardent leur fond sombre, même sélectionnées.
+`tests/test_site.py` (Playwright, 91 vérifications) : jetons du design system et absence de dégradé ; sur iPhone 13 émulé et sur ordinateur, en thème clair et sombre, les 10 pages s’affichent sans déborder et sans erreur console ; un toucher sur « Commencer le parcours » ouvre Les bases ; le menu ☰ puis « Schémas » fonctionne en touchers simples ; les icônes des circuits gardent leur fond sombre, même sélectionnées ; les liens `…/3d` ouvrent la vue 3D sur iPhone ; le calibre des disjoncteurs est bien écrit en 3D.
 
 ```
 LD_LIBRARY_PATH=/volume1/Claude/_outils/lib/x/usr/lib/x86_64-linux-gnu /volume1/Claude/_outils/venv/bin/python tests/test_site.py
 URL=https://formationeeb.pages.dev/ …  (même commande, sur le site en ligne)
 ```
+
+## Calibre des disjoncteurs en 3D (depuis le 08/12/2026)
+
+En 3D, chaque disjoncteur porte son calibre, comme un vrai : dans son étiquette (« Q1 · 16 A », « D4 · C20 »), toujours lisible, et imprimé sur sa face (`module(…, { cal })`, `decal('cal-…')`). Le calibre est lu dans l'étiquette du schéma 2D par `Builder.calibre()` (« C20 · 2,5 mm² » → « C20 », « 20 A · 30 mA » → « 20 A » ; rien pour un sectionneur ou « 500 mA »). Pour le tableau de l'espace d'examen n°1, dessiné à la main, les calibres sont dans `CAL` de `esp1()` : les garder identiques aux étiquettes D1 à D6 du schéma 2D (un test le vérifie).
 
 ## Symboles expliqués (page Les bases)
 
@@ -200,6 +204,8 @@ Schéma `forcee` (circuits avancés, après la minuterie) : le détecteur S2 (al
 ## Liens directs et bouton « Partager »
 
 Chaque schéma et chaque espace d'examen a sa propre adresse : `#schemas/<id>` (par exemple `#schemas/vav`, `#schemas/forcee`) et `#examen/<n>` (1 à 3). `route()` lit la partie après la barre oblique et charge le bon schéma (`simSet`) ou le bon espace (`exSet`). Quand on change de schéma ou d'espace, l'adresse est mise à jour avec `history.replaceState` (`majLien`, seulement après le premier routage, pour ne pas écraser un lien ouvert directement). Les anciens liens `#schemas` et `#examen` marchent toujours.
+
+Le lien partagé se termine par `/3d` (par exemple `#schemas/vav/3d`, depuis le 08/12/2026) : `route()` appelle alors `aller3D()`, qui ouvre directement la vue 3D (sur téléphone, le carrousel 2D/3D passe sur la 3D ; sur ordinateur, la page défile jusqu'à elle). Sans `/3d`, l'adresse ouvre le schéma 2D comme avant.
 
 Le bouton « Partager ce schéma » / « Partager cet espace », sous le titre, ouvre la feuille de partage sur téléphone (`navigator.share`), et copie sinon le lien dans le presse-papiers (« Lien copié ✓ »). La mesure d'audience compte ces adresses comme la page Schémas ou Examen, et enregistre un évènement `partage/<lien>`.
 
